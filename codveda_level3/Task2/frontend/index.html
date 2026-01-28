@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Register</h2>
+
+  <input id="name" placeholder="Name">
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="register()">Register</button>
+
+  <p id="msg"></p>
+  <a href="login.html">Already have an account? Login</a>
+</div>
+
+<script>
+async function register() {
+  const res = await fetch("http://127.0.0.1:5000/api/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: name.value,
+      email: email.value,
+      password: password.value
+    })
+  });
+
+  const data = await res.json();
+  document.getElementById("msg").innerText = data.message;
+
+  if (data.message === "User registered successfully") {
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1500);
+  }
+}
+</script>
+
+</body>
+</html>

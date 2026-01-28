@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* Navigation with Dropdown */
+        .nav {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            position: relative;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #333;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 100;
+            margin-top: 5px;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f0f0f0;
+        }
+
+        .dropdown-menu a:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .dropdown-menu a:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Content Sections */
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-body {
+            padding: 25px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .modal-body ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        .modal-body li {
+            margin: 8px 0;
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            text-align: right;
+            border-radius: 0 0 15px 15px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Error Styles */
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error input,
+        .form-group.error textarea,
+        .form-group.error select {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        .form-group.success input,
+        .form-group.success textarea,
+        .form-group.success select {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        /* Feedback Messages */
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .feedback.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Interactive Elements */
+        .interactive-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px dashed #667eea;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-box:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .counter {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        /* Status Indicator */
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-list {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+
+        /* Code Display */
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .code-block .comment {
+            color: #75715e;
+        }
+
+        .code-block .keyword {
+            color: #f92672;
+        }
+
+        .code-block .string {
+            color: #a6e22e;
+        }
+
+        .code-block .function {
+            color: #66d9ef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>JavaScript Interactive Demo</h1>
+            <p>Learn JavaScript fundamentals with interactive examples</p>
+        </div>
+
+        <!-- Navigation with Dropdown -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="dropdown-trigger">
+                        ▼ Menu
+                    </a>
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <a href="#" onclick="showModal('features')">Features</a>
+                        <a href="#" onclick="showModal('about')">About</a>
+                        <a href="#" onclick="showModal('contact')">Contact</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showModal('help')">Help</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showAlert()">Alert</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Section 1: Interactive Elements -->
+            <div class="section">
+                <h2>1. Interactive Elements</h2>
+                <p>Click the box below to see JavaScript event handling in action:</p>
+                <div class="interactive-box" id="click-box">
+                    <strong>Click me!</strong>
+                    <div class="counter" id="click-counter">0</div>
+                    <small>Total clicks</small>
+                </div>
+                <p>Hover over the buttons to see CSS transitions triggered by JavaScript state changes.</p>
+            </div>
+
+            <!-- Section 2: Modal System -->
+            <div class="section">
+                <h2>2. Modal System</h2>
+                <p>JavaScript controls the visibility and animation of modals:</p>
+                <button class="btn btn-primary" onclick="showModal('features')">Open Features Modal</button>
+                <button class="btn btn-secondary" onclick="showModal('about')">Open About Modal</button>
+            </div>
+
+            <!-- Section 3: Form Validation -->
+            <div class="section">
+                <h2>3. Form Validation</h2>
+                <p>Real-time validation with JavaScript:</p>
+                <form id="demo-form" novalidate>
+                    <div class="form-group">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" name="username" placeholder="Enter username (min 3 chars)">
+                        <span class="error-message">Username must be at least 3 characters long</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="your.email@example.com">
+                        <span class="error-message">Please enter a valid email address</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="123-456-7890">
+                        <span class="error-message">Please enter a valid phone number (10 digits)</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" placeholder="Min 8 characters">
+                        <span class="error-message">Password must be at least 8 characters long</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message *</label>
+                        <textarea id="message" name="message" placeholder="Tell us something..."></textarea>
+                        <span class="error-message">Message cannot be empty</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="country">Country</label>
+                        <select id="country" name="country">
+                            <option value="">Select a country</option>
+                            <option value="us">United States</option>
+                            <option value="uk">United Kingdom</option>
+                            <option value="ca">Canada</option>
+                            <option value="au">Australia</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="terms" name="terms">
+                            I agree to the terms and conditions *
+                        </label>
+                        <span class="error-message">You must agree to the terms</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Submit Form</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                </form>
+
+                <div id="form-feedback" class="feedback"></div>
+            </div>
+
+            <!-- Section 4: Dynamic Content -->
+            <div class="section">
+                <h2>4. Dynamic Content</h2>
+                <p>JavaScript can manipulate the DOM in real-time:</p>
+                <button class="btn btn-primary" onclick="addListItem()">Add List Item</button>
+                <button class="btn btn-danger" onclick="clearList()">Clear List</button>
+                <div id="dynamic-list" style="margin-top: 15px;"></div>
+            </div>
+
+            <!-- Section 5: JavaScript Code Example -->
+            <div class="section">
+                <h2>5. JavaScript Code Example</h2>
+                <p>Here's the JavaScript code used in this page:</p>
+                <div class="code-block">
+                    <span class="comment">// Event Listener for Dropdown</span><br>
+                    <span class="keyword">document</span>.getElementById(<span class="string">'dropdown-trigger'</span>)<br>
+                    &nbsp;&nbsp;.addEventListener(<span class="string">'click'</span>, <span class="keyword">function</span>(e) {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;e.preventDefault();<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> menu = document.getElementById(<span class="string">'dropdown-menu'</span>);<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;menu.classList.toggle(<span class="string">'show'</span>);<br>
+                    &nbsp;&nbsp;});<br><br>
+                    
+                    <span class="comment">// Form Validation Function</span><br>
+                    <span class="keyword">function</span> <span class="function">validateField</span>(field, condition, message) {<br>
+                    &nbsp;&nbsp;<span class="keyword">const</span> formGroup = field.parentElement;<br>
+                    &nbsp;&nbsp;<span class="keyword">const</span> error = formGroup.querySelector(<span class="string">'.error-message'</span>);<br>
+                    &nbsp;&nbsp;<span class="keyword">if</span> (!condition) {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;formGroup.classList.add(<span class="string">'error'</span>);<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;formGroup.classList.remove(<span class="string">'success'</span>);<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;error.textContent = message;<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">false</span>;<br>
+                    &nbsp;&nbsp;} <span class="keyword">else</span> {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;formGroup.classList.remove(<span class="string">'error'</span>);<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;formGroup.classList.add(<span class="string">'success'</span>);<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">true</span>;<br>
+                    &nbsp;&nbsp;}<br>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be injected here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // 1. DROPDOWN MENU FUNCTIONALITY
+        // ========================================
+        
+        // Get elements
+        const dropdownTrigger = document.getElementById('dropdown-trigger');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+
+        // Toggle dropdown on click
+        dropdownTrigger.addEventListener('click', function(e) {
+            e.preventDefault();
+            dropdownMenu.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!dropdownTrigger.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownMenu.classList.remove('show');
+            }
+        });
+
+        // ========================================
+        // 2. MODAL SYSTEM
+        // ========================================
+        
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        // Modal content database
+        const modalContent = {
+            features: {
+                title: "Key Features",
+                body: `
+                    <p>This interactive page demonstrates several JavaScript concepts:</p>
+                    <ul>
+                        <li><strong>Event Listeners:</strong> Handle user interactions</li>
+                        <li><strong>DOM Manipulation:</strong> Change content dynamically</li>
+                        <li><strong>Form Validation:</strong> Real-time input checking</li>
+                        <li><strong>Conditional Logic:</strong> Show/hide elements</li>
+                        <li><strong>Animation Control:</strong> Smooth transitions</li>
+                    </ul>
+                    <p>Try interacting with the form to see validation in action!</p>
+                `
+            },
+            about: {
+                title: "About JavaScript",
+                body: `
+                    <p>JavaScript is a versatile programming language that powers the interactive web.</p>
+                    <p><strong>Why learn JavaScript?</strong></p>
+                    <ul>
+                        <li>Universal browser support</li>
+                        <li>Huge ecosystem and community</li>
+                        <li>Full-stack capabilities (Node.js)</li>
+                        <li>High demand in job market</li>
+                        <li>Great for building modern web apps</li>
+                    </ul>
+                    <p>This page uses vanilla JavaScript - no frameworks required!</p>
+                `
+            },
+            contact: {
+                title: "Get In Touch",
+                body: `
+                    <p>Have questions about JavaScript or this demo?</p>
+                    <p><strong>Contact Methods:</strong></p>
+                    <ul>
+                        <li>Email: javascript@example.com</li>
+                        <li>Twitter: @javascript_dev</li>
+                        <li>GitHub: github.com/javascript</li>
+                    </ul>
+                    <p>Or fill out the form on this page to send a message!</p>
+                `
+            },
+            help: {
+                title: "How to Use This Demo",
+                body: `
+                    <p><strong>Interactive Elements:</strong></p>
+                    <ul>
+                        <li><strong>Click the box:</strong> Count your clicks</li>
+                        <li><strong>Dropdown Menu:</strong> Click "▼ Menu" above</li>
+                        <li><strong>Modals:</strong> Click any "Open Modal" button</li>
+                        <li><strong>Form:</strong> Fill out fields with validation</li>
+                        <li><strong>Dynamic List:</strong> Add/remove items</li>
+                    </ul>
+                    <p><strong>Validation Rules:</strong></p>
+                    <ul>
+                        <li>Username: 3+ characters</li>
+                        <li>Email: Valid format</li>
+                        <li>Phone: 10 digits (optional)</li>
+                        <li>Password: 8+ characters</li>
+                        <li>Message: Required</li>
+                        <li>Terms: Must be checked</li>
+                    </ul>
+                `
+            }
+        };
+
+        function showModal(type) {
+            if (modalContent[type]) {
+                modalTitle.textContent = modalContent[type].title;
+                modalBody.innerHTML = modalContent[type].body;
+                modalOverlay.classList.add('show');
+                document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            }
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('show');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Close modal on overlay click
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('show')) {
+                closeModal();
+            }
+        });
+
+        // ========================================
+        // 3. INTERACTIVE CLICK COUNTER
+        // ========================================
+        
+        let clickCount = 0;
+        const clickBox = document.getElementById('click-box');
+        const clickCounter = document.getElementById('click-counter');
+
+        clickBox.addEventListener('click', function() {
+            clickCount++;
+            clickCounter.textContent = clickCount;
+            
+            // Visual feedback
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 100);
+        });
+
+        // ========================================
+        // 4. FORM VALIDATION
+        // ========================================
+        
+        const form = document.getElementById('demo-form');
+        const formFeedback = document.getElementById('form-feedback');
+
+        // Validation functions
+        function validateUsername(username) {
+            return username.trim().length >= 3;
+        }
+
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email.trim());
+        }
+
+        function validatePhone(phone) {
+            if (!phone) return true; // Optional field
+            const phoneRegex = /^\d{10}$/;
+            const cleanPhone = phone.replace(/\D/g, '');
+            return phoneRegex.test(cleanPhone);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 8;
+        }
+
+        function validateMessage(message) {
+            return message.trim().length > 0;
+        }
+
+        function validateTerms(checked) {
+            return checked;
+        }
+
+        // Generic validation function
+        function validateField(field, condition, message) {
+            const formGroup = field.parentElement;
+            const error = formGroup.querySelector('.error-message');
+            
+            if (!condition) {
+                formGroup.classList.add('error');
+                formGroup.classList.remove('success');
+                error.textContent = message;
+                return false;
+            } else {
+                formGroup.classList.remove('error');
+                formGroup.classList.add('success');
+                return true;
+            }
+        }
+
+        // Real-time validation on input
+        const inputs = form.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                // Remove error state when user starts typing
+                if (this.value.length > 0) {
+                    this.parentElement.classList.remove('error');
+                }
+            });
+
+            input.addEventListener('blur', function() {
+                // Validate on blur
+                validateFieldRealTime(this);
+            });
+        });
+
+        function validateFieldRealTime(field) {
+            const id = field.id;
+            const value = field.value;
+
+            switch(id) {
+                case 'username':
+                    return validateField(field, validateUsername(value), 'Username must be at least 3 characters long');
+                case 'email':
+                    return validateField(field, validateEmail(value), 'Please enter a valid email address');
+                case 'phone':
+                    return validateField(field, validatePhone(value), 'Please enter a valid phone number (10 digits)');
+                case 'password':
+                    return validateField(field, validatePassword(value), 'Password must be at least 8 characters long');
+                case 'message':
+                    return validateField(field, validateMessage(value), 'Message cannot be empty');
+                case 'country':
+                    return true; // Optional field
+                case 'terms':
+                    return validateField(field, field.checked, 'You must agree to the terms');
+                default:
+                    return true;
+            }
+        }
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let isValid = true;
+            const formData = {};
+
+            // Validate all fields
+            const fields = [
+                { id: 'username', validator: validateUsername, message: 'Username must be at least 3 characters long' },
+                { id: 'email', validator: validateEmail, message: 'Please enter a valid email address' },
+                { id: 'phone', validator: validatePhone, message: 'Please enter a valid phone number (10 digits)' },
+                { id: 'password', validator: validatePassword, message: 'Password must be at least 8 characters long' },
+                { id: 'message', validator: validateMessage, message: 'Message cannot be empty' },
+                { id: 'terms', validator: (val) => val, message: 'You must agree to the terms' }
+            ];
+
+            fields.forEach(field => {
+                const element = document.getElementById(field.id);
+                let value;
+                
+                if (field.id === 'terms') {
+                    value = element.checked;
+                } else {
+                    value = element.value;
+                }
+
+                const valid = validateField(element, field.validator(value), field.message);
+                if (!valid) isValid = false;
+                
+                if (field.id !== 'terms') {
+                    formData[field.id] = value;
+                }
+            });
+
+            if (isValid) {
+                // Show success message
+                showFeedback('success', 'Form submitted successfully! Data: ' + JSON.stringify(formData, null, 2));
+                
+                // Reset form after 2 seconds
+                setTimeout(() => {
+                    resetForm();
+                }, 2000);
+            } else {
+                showFeedback('error', 'Please fix the errors in the form above.');
+            }
+        });
+
+        // Reset form
+        function resetForm() {
+            form.reset();
+            const formGroups = form.querySelectorAll('.form-group');
+            formGroups.forEach(group => {
+                group.classList.remove('error', 'success');
+            });
+            formFeedback.classList.remove('show');
+        }
+
+        // Show feedback message
+        function showFeedback(type, message) {
+            formFeedback.className = `feedback ${type} show`;
+            formFeedback.textContent = message;
+        }
+
+        // ========================================
+        // 5. DYNAMIC CONTENT
+        // ========================================
+        
+        let listItemCount = 0;
+        const dynamicList = document.getElementById('dynamic-list');
+
+        function addListItem() {
+            listItemCount++;
+            const li = document.createElement('div');
+            li.style.cssText = 'background: white; padding: 10px; margin: 5px 0; border-radius: 5px; border-left: 3px solid #667eea; display: flex; justify-content: space-between; align-items: center;';
+            li.innerHTML = `
+                <span>Dynamic Item #${listItemCount}</span>
+                <button class="btn btn-danger" style="padding: 5px 10px; margin: 0;" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            dynamicList.appendChild(li);
+            
+            // Animation
+            li.style.opacity = '0';
+            li.style.transform = 'translateX(-20px)';
+            setTimeout(() => {
+                li.style.transition = 'all 0.3s ease';
+                li.style.opacity = '1';
+                li.style.transform = 'translateX(0)';
+            }, 10);
+        }
+
+        function clearList() {
+            dynamicList.innerHTML = '';
+            listItemCount = 0;
+        }
+
+        // ========================================
+        // 6. ALERT FUNCTION
+        // ========================================
+        
+        function showAlert() {
+            const messages = [
+                "Hello! This is a JavaScript alert.",
+                "JavaScript is awesome!",
+                "Keep learning!",
+                "You're doing great!",
+                "Interactive web apps are fun!"
+            ];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            alert(randomMessage);
+        }
+
+        // ========================================
+        // 7. KEYBOARD SHORTCUTS
+        // ========================================
+        
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K to open help modal
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                showModal('help');
+            }
+            
+            // Ctrl/Cmd + R to reset form
+            if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+                e.preventDefault();
+                resetForm();
+                showFeedback('info', 'Form reset using keyboard shortcut (Ctrl+R)');
+            }
+        });
+
+        // ========================================
+        // 8. PAGE LOAD ANIMATION
+        // ========================================
+        
+        window.addEventListener('load', function() {
+            // Add fade-in animation to sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach((section, index) => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    section.style.transition = 'all 0.5s ease';
+                    section.style.opacity = '1';
+                    section.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+
+            // Show welcome message
+            setTimeout(() => {
+                showFeedback('info', 'Welcome! Try the interactive features. Press Ctrl+K for help.');
+            }, 1000);
+        });
+
+        // ========================================
+        // 9. UTILITY FUNCTIONS
+        // ========================================
+        
+        // Console log with style
+        function log(message) {
+            console.log(`%c${message}`, 'color: #667eea; font-weight: bold; font-size: 14px;');
+        }
+
+        // Log page ready
+        log('JavaScript Interactive Demo is ready! Try the features above.');
+
+        // Expose functions to global scope for onclick handlers
+        window.showModal = showModal;
+        window.closeModal = closeModal;
+        window.showAlert = showAlert;
+        window.addListItem = addListItem;
+        window.clearList = clearList;
+        window.resetForm = resetForm;
+    </script>
+</body>
+</html>

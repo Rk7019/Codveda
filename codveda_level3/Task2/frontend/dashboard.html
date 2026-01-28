@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Dashboard</h2>
+  <button onclick="loadDashboard()">Load Dashboard</button>
+  <p id="msg"></p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+async function loadDashboard() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch("http://127.0.0.1:5000/api/dashboard", {
+    headers: { "Authorization": token }
+  });
+
+  const data = await res.json();
+  document.getElementById("msg").innerText = data.message;
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
